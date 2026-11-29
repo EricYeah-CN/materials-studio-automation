@@ -1,0 +1,14 @@
+{
+  "version": "2.3.0",
+  "_comment": "Materials Studio automation skill config (v1.10.0; P1 hardening). Path priority: this file > environment variables > defaults in common.py. Fill in your local MS 2017 paths (server = 64-bit headless RunMatScript engine; client = 32-bit client engine, the workaround for quantum modules on AMD/no-AVX-512 machines). MS 2026+ paths are marked [VERIFY]: run `python bin/calibrate_ms2026.py --probe --write-config` to probe and fill them, then finish CopyScript calibration per references/ms2026_calibration.md; launch.py blocks the .py branch until calibration is recorded.",
+  "ms2017": {
+    "server": "C:\\Path\\To\\Materials Studio 17.1 x64 Server",
+    "client": "C:\\Path\\To\\Materials Studio 17.1"
+  },
+  "ms2026": {
+    "home": "C:\\Path\\To\\Materials Studio 26.0",
+    "server": "C:\\Path\\To\\Materials Studio 26.0 x64 Server",
+    "python": "C:\\Path\\To\\Materials Studio 26.0\\bin\\python.exe",
+    "python_module_path": "C:\\Path\\To\\Materials Studio 26.0\\lib\\python"
+  }
+}

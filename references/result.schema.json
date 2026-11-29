@@ -1,0 +1,84 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "materials-studio-automation/result.schema.json",
+  "title": "Materials Studio 自动化统一结果契约 (v2.1.0)",
+  "description": "run_manifest.json / verify_report.json / result_summary.csv 的机器可读契约。所有字段均为 ASCII key，值允许中文。",
+  "definitions": {
+    "run_manifest": {
+      "type": "object",
+      "required": ["schema", "skill_version", "case", "started_at", "finished_at", "elapsed_s", "ms_version", "language", "engine", "engine_path", "script", "workdir", "inputs", "input_sha256", "cmd", "shell", "timeout_s", "retries", "log", "rc", "verdict"],
+      "properties": {
+        "schema": {"type": "string", "const": "result.schema.json#/definitions/run_manifest"},
+        "skill_version": {"type": "string"},
+        "case": {"type": ["string", "null"]},
+        "started_at": {"type": "string", "description": "ISO-8601 秒精度"},
+        "finished_at": {"type": "string"},
+        "elapsed_s": {"type": "number", "minimum": 0},
+        "ms_version": {"type": "string", "enum": ["ms2017", "ms2026"]},
+        "language": {"type": "string", "enum": ["perl", "python"]},
+        "engine": {"type": "string"},
+        "engine_path": {"type": ["string", "null"], "description": "RunMatScript.bat 或内置 python.exe 绝对路径"},
+        "script": {"type": "string", "description": "实际执行的脚本绝对路径"},
+        "workdir": {"type": "string"},
+        "inputs": {"type": "array", "items": {"type": "string"}},
+        "input_sha256": {"type": "object", "description": "输入名 -> SHA-256；文件按内容，非文件路径按字面值", "additionalProperties": {"type": "string"}},
+        "cmd": {"type": "string", "description": "展示用命令串（argv 列表会做可读拼接）"},
+        "shell": {"type": "boolean"},
+        "timeout_s": {"type": "integer", "minimum": 0},
+        "retries": {"type": "integer", "minimum": 0},
+        "attempts": {"type": "array", "items": {"$ref": "#/definitions/attempt"}, "description": "每次尝试的 rc/耗时/日志"},
+        "log": {"type": "string"},
+        "rc": {"type": "integer"},
+        "cpu_vendor": {"type": "string"},
+        "license_dir": {"type": "string"},
+        "has_result_spec": {"type": "boolean"},
+        "verdict": {"type": "string", "enum": ["PASS", "FAIL", "NOT_VERIFIED"], "description": "与 verify_report.json 的 verdict 一致；--no-verify 时为 NOT_VERIFIED"}
+      }
+    },
+    "attempt": {
+      "type": "object",
+      "required": ["attempt", "rc", "elapsed_s", "log"],
+      "properties": {
+        "attempt": {"type": "integer", "minimum": 1},
+        "rc": {"type": "integer"},
+        "elapsed_s": {"type": "number", "minimum": 0},
+        "log": {"type": "string"}
+      }
+    },
+    "verify_report": {
+      "type": "object",
+      "required": ["schema", "case", "workdir", "verdict", "checked_at", "launch_rc", "converged", "key_metrics", "metrics", "errors", "warnings"],
+      "properties": {
+        "schema": {"type": "string", "const": "result.schema.json#/definitions/verify_report"},
+        "case": {"type": ["string", "null"]},
+        "workdir": {"type": "string"},
+        "verdict": {"type": "string", "enum": ["PASS", "FAIL"]},
+        "checked_at": {"type": "string"},
+        "launch_rc": {"type": ["integer", "null"]},
+        "converged": {"type": ["boolean", "null"], "description": "由 flags/status 推导；无收敛字段的案例为 null"},
+        "key_metrics": {"type": "object", "description": "数值型关键指标子集，跨案例汇总用", "additionalProperties": {"type": "number"}},
+        "metrics": {"type": "object", "description": "完整指标（含 csv/rows/flags）"},
+        "spec": {"type": "boolean"},
+        "checks": {"type": "array", "items": {"type": "string"}},
+        "errors": {"type": "array", "items": {"type": "string"}},
+        "warnings": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "summary_row": {
+      "type": "object",
+      "description": "result_summary.csv 的一行；不同案例字段不同，用 JSON 列承载 key_metrics",
+      "required": ["case", "workdir", "verdict", "converged", "elapsed_s", "key_metrics_json"],
+      "properties": {
+        "case": {"type": "string"},
+        "workdir": {"type": "string"},
+        "skill_version": {"type": "string"},
+        "ms_version": {"type": "string"},
+        "verdict": {"type": "string"},
+        "converged": {"type": "string", "enum": ["true", "false", "n/a"]},
+        "elapsed_s": {"type": "number"},
+        "input_sha256_json": {"type": "string"},
+        "key_metrics_json": {"type": "string"}
+      }
+    }
+  }
+}

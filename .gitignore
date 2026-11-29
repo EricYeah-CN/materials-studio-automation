@@ -1,0 +1,28 @@
+# 本机校准配置（含个人安装路径，勿提交；用 config.example.json 复制填写）
+config.json
+
+# 误生成的空文件
+Import
+
+# MS 运行产物
+*.pl
+*.xsd
+*.xcd
+*.xtd
+*.std
+*.stg
+*.msi
+run_manifest.json
+verify_report.json
+verify_summary.json
+run.log
+results/
+
+# Python 运行产物
+__pycache__/
+*.pyc
+*.pyo
+
+# 系统文件
+Thumbs.db
+.DS_Store
